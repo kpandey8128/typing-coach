@@ -4,6 +4,8 @@ A typing practice web app that marks every letter correct or wrong the moment yo
 
 **Live demo:** https://kpandey8128.github.io/typing-coach/
 
+📖 **[Code walkthrough](docs/CODE_WALKTHROUGH.md)**: how every part of the code and every feature works.
+
 ## Features
 
 ### Practice modes
@@ -58,3 +60,4 @@ python3 -m http.server 8000
 - `style.css`: themes and layout
 - `data.js`: passages and the word list
 - `app.js`: typing engine, metrics, charts, heatmaps and history
+- `docs/CODE_WALKTHROUGH.md`: detailed explanation of the code
