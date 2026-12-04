@@ -1,85 +1,213 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" data-theme="system">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>Typing Coach with Error Analytics</title>
-  <meta name="description" content="Practice typing, see mistakes instantly, and track speed, accuracy and your most-mistyped letters over time." />
+  <title>TypeCoach · Typing practice with error analytics</title>
+  <meta name="description" content="Practice typing with instant per-letter feedback, timed and drill modes, a key heatmap, and progress tracking over time." />
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%234f6bff'/%3E%3Ctext x='32' y='43' font-family='monospace' font-size='30' font-weight='700' text-anchor='middle' fill='white'%3ETc%3C/text%3E%3C/svg%3E" />
   <link rel="stylesheet" href="style.css" />
 </head>
 <body>
-  <header class="top">
-    <h1>Typing Coach</h1>
-    <p class="tagline">Type the passage. Every letter is checked as you go.</p>
+  <header class="topbar">
+    <div class="brand">
+      <span class="logo" aria-hidden="true">Tc</span>
+      <span class="name">TypeCoach</span>
+    </div>
+    <nav class="tabs" role="tablist">
+      <button class="tab active" role="tab" data-view="practice" aria-selected="true">Practice</button>
+      <button class="tab" role="tab" data-view="progress" aria-selected="false">Progress</button>
+    </nav>
+    <div class="top-actions">
+      <span class="pb-chip" id="pbChip" title="Personal best">PB <b id="pbValue">–</b> wpm</span>
+      <button class="icon-btn" id="themeBtn" title="Toggle theme" aria-label="Toggle theme">◐</button>
+      <button class="icon-btn" id="settingsBtn" title="Settings" aria-label="Settings">⚙</button>
+    </div>
   </header>
 
   <main>
-    <section class="card" id="practice">
-      <div class="toolbar">
-        <label>Passage
-          <select id="passageSelect"></select>
-        </label>
-        <button id="newBtn" type="button">New passage</button>
-        <button id="restartBtn" type="button" class="ghost">Restart</button>
-      </div>
-
-      <div class="live">
-        <div><span class="lbl">Time</span><span id="liveTime">0.0s</span></div>
-        <div><span class="lbl">WPM</span><span id="liveWpm">0</span></div>
-        <div><span class="lbl">Accuracy</span><span id="liveAcc">100%</span></div>
-        <div><span class="lbl">Streak</span><span id="liveStreak">0</span></div>
-      </div>
-
-      <div id="passage" class="passage" tabindex="0" aria-label="Passage to type. Click here and start typing."></div>
-      <input id="hiddenInput" class="hidden-input" type="text" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" aria-label="Typing input" />
-      <p class="hint" id="hint">Click the passage (or just start typing) to begin. The timer starts on your first key. Backspace is allowed.</p>
-    </section>
-
-    <section class="card hidden" id="results" aria-live="polite">
-      <h2>Attempt summary</h2>
-      <div class="stats">
-        <div class="stat"><span class="num" id="rWpm">0</span><span class="lbl">WPM</span></div>
-        <div class="stat"><span class="num" id="rAcc">0%</span><span class="lbl">Accuracy</span></div>
-        <div class="stat"><span class="num" id="rStreak">0</span><span class="lbl">Longest mistake-free run (chars)</span></div>
-        <div class="stat"><span class="num" id="rTime">0s</span><span class="lbl">Time</span></div>
-      </div>
-      <h3>Letters you got wrong most this attempt</h3>
-      <div id="rLetters" class="letters"></div>
-      <div class="actions">
-        <button id="againBtn" type="button">Try another passage</button>
-      </div>
-    </section>
-
-    <section class="card" id="progress">
-      <div class="section-head">
-        <h2>Your progress</h2>
-        <button id="clearBtn" type="button" class="ghost danger">Clear history</button>
-      </div>
-      <div id="emptyHistory" class="muted">No attempts yet. Finish a passage and it will show up here.</div>
-      <div id="historyWrap" class="hidden">
-        <div class="stats small">
-          <div class="stat"><span class="num" id="hCount">0</span><span class="lbl">Attempts</span></div>
-          <div class="stat"><span class="num" id="hBestWpm">0</span><span class="lbl">Best WPM</span></div>
-          <div class="stat"><span class="num" id="hAvgWpm">0</span><span class="lbl">Avg WPM (last 5)</span></div>
-          <div class="stat"><span class="num" id="hAvgAcc">0%</span><span class="lbl">Avg accuracy (last 5)</span></div>
+    <!-- ================= PRACTICE ================= -->
+    <section class="view" id="view-practice">
+      <div class="modebar" id="modebar">
+        <div class="seg" id="modeSeg" role="radiogroup" aria-label="Mode">
+          <button data-mode="passage" class="on">Passage</button>
+          <button data-mode="time">Timed</button>
+          <button data-mode="words">Words</button>
+          <button data-mode="drill">Weak-key drill</button>
+          <button data-mode="custom">Custom</button>
         </div>
-        <h3>Speed and accuracy over time</h3>
-        <div class="legend"><span class="sw wpm"></span>WPM <span class="sw acc"></span>Accuracy %</div>
-        <svg id="chart" class="chart" viewBox="0 0 600 220" role="img" aria-label="Chart of WPM and accuracy over attempts"></svg>
-        <h3>Most commonly mistyped letters (all attempts)</h3>
-        <div id="hLetters" class="letters"></div>
-        <h3>Recent attempts</h3>
-        <div class="table-wrap">
-          <table>
-            <thead><tr><th>#</th><th>Date</th><th>WPM</th><th>Accuracy</th><th>Longest run</th><th>Time</th><th>Top mistakes</th></tr></thead>
-            <tbody id="historyBody"></tbody>
-          </table>
+        <div class="sub" id="subOptions"></div>
+      </div>
+
+      <div class="custom-box hidden" id="customBox">
+        <textarea id="customText" rows="3" placeholder="Paste or type any text you want to practise, then press Start."></textarea>
+        <button id="customStart" class="primary">Start</button>
+      </div>
+
+      <div class="typing-card" id="typingCard">
+        <div class="live" id="live">
+          <div class="big" id="liveMain" title="Time / words remaining">0</div>
+          <div><span class="lbl">wpm</span><b id="liveWpm">0</b></div>
+          <div><span class="lbl">acc</span><b id="liveAcc">100%</b></div>
+          <div><span class="lbl">streak</span><b id="liveStreak">0</b></div>
+          <div class="progress-bar" aria-hidden="true"><span id="progressFill"></span></div>
+        </div>
+
+        <div class="words-wrap" id="wordsWrap">
+          <div id="passage" class="passage" aria-label="Text to type. Click here and start typing."></div>
+          <div class="focus-overlay" id="focusOverlay">Click here or press any key to focus</div>
+        </div>
+        <input id="hiddenInput" class="hidden-input" type="text" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" aria-label="Typing input" />
+        <div class="caps hidden" id="capsWarn">⇪ Caps Lock is on</div>
+
+        <div class="under">
+          <span class="src" id="sourceLabel"></span>
+          <span class="keys-hint"><kbd>Tab</kbd> restart · <kbd>Esc</kbd> new text</span>
+        </div>
+
+        <div id="keyboard" class="keyboard" aria-hidden="true"></div>
+      </div>
+
+      <!-- Results -->
+      <div class="results hidden" id="results" aria-live="polite">
+        <div class="res-head">
+          <div class="res-main">
+            <div class="metric xl"><span class="lbl">wpm</span><b id="rWpm">0</b></div>
+            <div class="metric xl"><span class="lbl">accuracy</span><b id="rAcc">0%</b></div>
+          </div>
+          <div class="res-side">
+            <div class="metric"><span class="lbl">longest mistake-free run</span><b id="rStreak">0</b></div>
+            <div class="metric"><span class="lbl">raw wpm</span><b id="rRaw">0</b></div>
+            <div class="metric"><span class="lbl">time</span><b id="rTime">0s</b></div>
+            <div class="metric"><span class="lbl">chars ok / wrong / fixed</span><b id="rChars">0</b></div>
+            <div class="metric"><span class="lbl">consistency</span><b id="rCons">–</b></div>
+            <div class="metric"><span class="lbl">mode</span><b id="rMode">–</b></div>
+          </div>
+        </div>
+        <div class="badge hidden" id="pbBadge">🎉 New personal best!</div>
+
+        <div class="res-grid">
+          <div class="panel">
+            <h3>Speed during this attempt</h3>
+            <div class="legend"><span class="sw a"></span>wpm <span class="sw b"></span>raw <span class="sw err"></span>errors</div>
+            <svg id="attemptChart" class="chart" viewBox="0 0 600 200"></svg>
+          </div>
+          <div class="panel">
+            <h3>Letters you got wrong most</h3>
+            <div id="rLetters" class="letters"></div>
+            <h3 class="mt">What you typed instead</h3>
+            <div id="rConfusions" class="confusions"></div>
+          </div>
+        </div>
+
+        <div class="panel">
+          <h3>Key heatmap for this attempt</h3>
+          <div id="rKeyboard" class="keyboard heat"></div>
+        </div>
+
+        <div class="tip" id="rTip"></div>
+
+        <div class="res-actions">
+          <button class="primary" id="nextBtn">Next test <kbd>Enter</kbd></button>
+          <button id="retryBtn">Retry same text</button>
+          <button id="drillBtn">Drill my weak keys</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================= PROGRESS ================= -->
+    <section class="view hidden" id="view-progress">
+      <div class="empty hidden" id="emptyHistory">
+        <h2>No attempts yet</h2>
+        <p>Finish a test on the Practice tab and your progress will show up here.</p>
+      </div>
+      <div id="historyWrap">
+        <div class="tiles">
+          <div class="tile"><span class="lbl">tests</span><b id="hCount">0</b></div>
+          <div class="tile"><span class="lbl">time typing</span><b id="hTime">0m</b></div>
+          <div class="tile"><span class="lbl">best wpm</span><b id="hBest">0</b></div>
+          <div class="tile"><span class="lbl">avg wpm (last 10)</span><b id="hAvg">0</b><small id="hAvgDelta"></small></div>
+          <div class="tile"><span class="lbl">avg accuracy (last 10)</span><b id="hAcc">0%</b></div>
+          <div class="tile"><span class="lbl">day streak</span><b id="hDays">0</b></div>
+        </div>
+
+        <div class="panel">
+          <div class="panel-head">
+            <h3>Speed and accuracy over time</h3>
+            <select id="modeFilter" aria-label="Filter by mode">
+              <option value="all">All modes</option>
+              <option value="passage">Passage</option>
+              <option value="time">Timed</option>
+              <option value="words">Words</option>
+              <option value="drill">Drill</option>
+              <option value="custom">Custom</option>
+            </select>
+          </div>
+          <div class="legend"><span class="sw a"></span>wpm <span class="sw b dash"></span>accuracy % <span class="sw c"></span>5-test average</div>
+          <svg id="historyChart" class="chart" viewBox="0 0 1000 300"></svg>
+        </div>
+
+        <div class="res-grid">
+          <div class="panel">
+            <h3>All-time key heatmap</h3>
+            <p class="muted small">Redder keys are the ones you miss most often (error rate).</p>
+            <div id="hKeyboard" class="keyboard heat"></div>
+          </div>
+          <div class="panel">
+            <h3>Weakest keys</h3>
+            <table class="mini">
+              <thead><tr><th>Key</th><th>Misses</th><th>Typed</th><th>Error rate</th></tr></thead>
+              <tbody id="weakBody"></tbody>
+            </table>
+            <h3 class="mt">Most common mix-ups</h3>
+            <div id="hConfusions" class="confusions"></div>
+          </div>
+        </div>
+
+        <div class="panel">
+          <div class="panel-head">
+            <h3>History</h3>
+            <div class="row-actions">
+              <button id="exportBtn">Export CSV</button>
+              <button id="clearBtn" class="danger">Clear history</button>
+            </div>
+          </div>
+          <div class="table-wrap">
+            <table>
+              <thead><tr><th>#</th><th>Date</th><th>Mode</th><th>WPM</th><th>Accuracy</th><th>Longest run</th><th>Time</th><th>Top misses</th></tr></thead>
+              <tbody id="historyBody"></tbody>
+            </table>
+          </div>
         </div>
       </div>
     </section>
   </main>
 
-  <footer class="foot">Your attempts are saved only in this browser (localStorage).</footer>
+  <!-- ================= SETTINGS ================= -->
+  <div class="drawer-backdrop hidden" id="drawerBackdrop"></div>
+  <aside class="drawer" id="drawer" aria-hidden="true" aria-label="Settings">
+    <div class="drawer-head">
+      <h2>Settings</h2>
+      <button class="icon-btn" id="closeSettings" aria-label="Close settings">✕</button>
+    </div>
+    <label class="setting">
+      <span>Theme</span>
+      <select id="setTheme"><option value="system">System</option><option value="light">Light</option><option value="dark">Dark</option><option value="sepia">Sepia</option></select>
+    </label>
+    <label class="setting">
+      <span>Text size</span>
+      <input type="range" id="setFont" min="16" max="34" step="1" />
+    </label>
+    <label class="setting toggle"><span>Show on-screen keyboard<small>Highlights the next key to press</small></span><input type="checkbox" id="setKeyboard" /></label>
+    <label class="setting toggle"><span>Sound on mistakes<small>A short click when you mistype</small></span><input type="checkbox" id="setSound" /></label>
+    <label class="setting toggle"><span>Strict mode<small>You can't move on until the letter is right</small></span><input type="checkbox" id="setStrict" /></label>
+    <label class="setting toggle"><span>Focus mode<small>Hide everything else while typing</small></span><input type="checkbox" id="setFocus" /></label>
+    <label class="setting toggle"><span>Smooth caret</span><input type="checkbox" id="setSmooth" /></label>
+    <p class="muted small">Settings and history are saved in this browser only.</p>
+  </aside>
+
+  <footer class="foot">TypeCoach · your data stays in this browser (localStorage)</footer>
+  <script src="data.js"></script>
   <script src="app.js"></script>
 </body>
 </html>
