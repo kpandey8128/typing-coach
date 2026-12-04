@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Typing Coach with Error Analytics</title>
+  <meta name="description" content="Practice typing, see mistakes instantly, and track speed, accuracy and your most-mistyped letters over time." />
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <header class="top">
+    <h1>Typing Coach</h1>
+    <p class="tagline">Type the passage. Every letter is checked as you go.</p>
+  </header>
+
+  <main>
+    <section class="card" id="practice">
+      <div class="toolbar">
+        <label>Passage
+          <select id="passageSelect"></select>
+        </label>
+        <button id="newBtn" type="button">New passage</button>
+        <button id="restartBtn" type="button" class="ghost">Restart</button>
+      </div>
+
+      <div class="live">
+        <div><span class="lbl">Time</span><span id="liveTime">0.0s</span></div>
+        <div><span class="lbl">WPM</span><span id="liveWpm">0</span></div>
+        <div><span class="lbl">Accuracy</span><span id="liveAcc">100%</span></div>
+        <div><span class="lbl">Streak</span><span id="liveStreak">0</span></div>
+      </div>
+
+      <div id="passage" class="passage" tabindex="0" aria-label="Passage to type. Click here and start typing."></div>
+      <input id="hiddenInput" class="hidden-input" type="text" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" aria-label="Typing input" />
+      <p class="hint" id="hint">Click the passage (or just start typing) to begin. The timer starts on your first key. Backspace is allowed.</p>
+    </section>
+
+    <section class="card hidden" id="results" aria-live="polite">
+      <h2>Attempt summary</h2>
+      <div class="stats">
+        <div class="stat"><span class="num" id="rWpm">0</span><span class="lbl">WPM</span></div>
+        <div class="stat"><span class="num" id="rAcc">0%</span><span class="lbl">Accuracy</span></div>
+        <div class="stat"><span class="num" id="rStreak">0</span><span class="lbl">Longest mistake-free run (chars)</span></div>
+        <div class="stat"><span class="num" id="rTime">0s</span><span class="lbl">Time</span></div>
+      </div>
+      <h3>Letters you got wrong most this attempt</h3>
+      <div id="rLetters" class="letters"></div>
+      <div class="actions">
+        <button id="againBtn" type="button">Try another passage</button>
+      </div>
+    </section>
+
+    <section class="card" id="progress">
+      <div class="section-head">
+        <h2>Your progress</h2>
+        <button id="clearBtn" type="button" class="ghost danger">Clear history</button>
+      </div>
+      <div id="emptyHistory" class="muted">No attempts yet. Finish a passage and it will show up here.</div>
+      <div id="historyWrap" class="hidden">
+        <div class="stats small">
+          <div class="stat"><span class="num" id="hCount">0</span><span class="lbl">Attempts</span></div>
+          <div class="stat"><span class="num" id="hBestWpm">0</span><span class="lbl">Best WPM</span></div>
+          <div class="stat"><span class="num" id="hAvgWpm">0</span><span class="lbl">Avg WPM (last 5)</span></div>
+          <div class="stat"><span class="num" id="hAvgAcc">0%</span><span class="lbl">Avg accuracy (last 5)</span></div>
+        </div>
+        <h3>Speed and accuracy over time</h3>
+        <div class="legend"><span class="sw wpm"></span>WPM <span class="sw acc"></span>Accuracy %</div>
+        <svg id="chart" class="chart" viewBox="0 0 600 220" role="img" aria-label="Chart of WPM and accuracy over attempts"></svg>
+        <h3>Most commonly mistyped letters (all attempts)</h3>
+        <div id="hLetters" class="letters"></div>
+        <h3>Recent attempts</h3>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>#</th><th>Date</th><th>WPM</th><th>Accuracy</th><th>Longest run</th><th>Time</th><th>Top mistakes</th></tr></thead>
+            <tbody id="historyBody"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="foot">Your attempts are saved only in this browser (localStorage).</footer>
+  <script src="app.js"></script>
+</body>
+</html>
